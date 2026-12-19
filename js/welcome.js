@@ -211,6 +211,7 @@ function enterGame() {
   if (!open) return;
   if (!started && window.SFX) { SFX.play('start'); if (M.a && !M.a.paused) fadeTo(0.4, 1.2); }   // soothing chime, music dips so it can be heard
   open = false; started = true; arriveT0 = performance.now();
+  { const bg = $('#bg'); bg.classList.remove('zoom'); void bg.offsetWidth; bg.classList.add('zoom'); }   // restart the background's slow zoom
   const app = $('#app'), b = document.body, at = (ms, fn) => steps.push(setTimeout(fn, ms));
   clearTimeout(walkT); W.classList.add('leaving'); app.classList.add('enter'); b.classList.add('arriving', 'bare'); b.classList.remove('welcoming');
   document.querySelectorAll('.num').forEach((e, i) => { e.style.animation = `numIn .7s cubic-bezier(.2,1.25,.4,1) ${ARRIVE.numbers + (i % 15) * 55 + Math.floor(i / 15) * 190}ms both`; });
@@ -218,17 +219,18 @@ function enterGame() {
   at(ARRIVE.dress, () => b.classList.remove('bare'));                       // the picture softens so the game can sit on top of it
   at(ARRIVE.done, finishArrival);
   clearTimeout(M.offT); if (M.a && !M.a.paused) M.offT = setTimeout(() => fadeTo(0, ARRIVE.musicFade, () => M.a.pause()), ARRIVE.music);
+  if (window.bouquet) bouquet.play({ delay: 2.4 });      // flowers grow as the last of the welcome leaves, and shrink back as the clubhouse fades up
   document.dispatchEvent(new Event('welcome:start'));
 }
 function finishArrival() {
-  steps.forEach(clearTimeout); steps = []; W.hidden = true; W.classList.remove('leaving'); cancelAnimationFrame(spaceRaf); $('#wWalkers').innerHTML = '';
+  steps.forEach(clearTimeout); steps = []; if (window.bouquet) bouquet.stop(); W.hidden = true; W.classList.remove('leaving'); cancelAnimationFrame(spaceRaf); $('#wWalkers').innerHTML = '';
   document.body.classList.remove('arriving', 'bare'); $('#app').classList.remove('enter'); document.querySelectorAll('.num').forEach(e => e.style.animation = '');
 }
 // in a hurry? any key or tap during the arrival jumps straight to the finished game
 const hurry = e => { if (document.body.classList.contains('arriving') && !e.repeat && performance.now() - arriveT0 > 700) { e.preventDefault(); finishArrival(); } };
 addEventListener('keydown', hurry); addEventListener('pointerdown', hurry);
 $('#wStart').onclick = enterGame;
-$('#btnHome').onclick = openWelcome;
+$('#btnHome').onclick = () => { if (!window.bouquet) openWelcome(); else if (!bouquet.busy) bouquet.play({ dim: true, onPeak: openWelcome }); };
 addEventListener('keydown', e => { if (open && (e.key === 'Enter' || e.key === ' ') && !e.target.matches('input')) { e.preventDefault(); enterGame(); } });
 addEventListener('beforeunload', () => { try { M.a && M.a.pause(); } catch (e) {} });
 // first visit

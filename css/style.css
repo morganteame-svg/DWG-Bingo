@@ -246,7 +246,7 @@ code{font-family:Consolas,monospace;background:rgba(255,255,255,.12);padding:.1e
 #ovMedia{position:absolute;inset:0}
 #ovMedia img,#ovMedia video{width:100%;height:100%;object-fit:cover;opacity:.9}
 #floorGlow{position:absolute;left:0;right:0;bottom:0;height:26vh;background:linear-gradient(0deg,rgba(255,170,60,.34),transparent)}
-#dancers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fireworks,#dancers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #ovText{position:relative;z-index:5;text-align:center;margin-top:-5vh}
 #ovTitle{margin:0;font-weight:400;font-size:min(21.5vw,37vh);line-height:1;white-space:nowrap}
 #ovTitle .l{display:inline-block;animation:letterIn .8s var(--spring) calc(var(--i) * .08s) both}
@@ -264,3 +264,40 @@ code{font-family:Consolas,monospace;background:rgba(255,255,255,.12);padding:.1e
 
 @media (max-width:1250px){.tgl .tx,.tgl .sw{display:none}.tgl{width:max(34px,4.7vmin);justify-content:center;padding:0;font-size:max(16px,2.4vmin)}.tgl.on{background:linear-gradient(180deg,#2fce79,#12874b)}#top h1{font-size:5.2vmin}#btnCall{min-width:20vw}#dock .btn{font-size:max(14px,2.3vmin)}#dock kbd{display:none}#btnHome span{display:none}#btnHome{font-size:max(16px,2.6vmin)}#btnCall{min-width:17vw}}
 @media (prefers-reduced-motion:reduce){.floater,.rays,.ball .fxorbit,.ball.idle,.ball.empty{animation:none}}
+
+/* "We have a winner": a big gold plaque with light running round its edge and sun rays behind it */
+@property --spin{syntax:'<angle>';inherits:false;initial-value:0deg}
+#winner{position:relative;display:flex;justify-content:center;margin:.5vmin 0 5vmin}
+#winner #ovSub{margin:0;padding:.36em 1.3em .46em;font-size:max(30px,8vmin);color:#4a1060;border:1.3vmin solid transparent;border-radius:12vmin;
+  background:linear-gradient(180deg,#fffdf4,#ffe3a0) padding-box,
+    conic-gradient(from var(--spin),#8a5200,#ffd24a,#fffbe0,#ffc02e,#8a5200,#ffd24a,#fffbe0,#ffc02e,#8a5200) border-box;
+  box-shadow:0 0 3vmin #ffcf4a,0 0 9vmin rgba(255,190,50,.75),0 1.2vmin 3vmin rgba(4,1,20,.5);
+  animation:capIn .7s var(--spring) .7s both,goldRun 2.2s linear infinite,winPulse 1.4s ease-in-out 1.5s infinite}
+#winner .sun{position:absolute;z-index:-1;left:50%;top:50%;width:120vmin;height:120vmin;margin:-60vmin 0 0 -60vmin;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,214,90,.75) 0 6deg,transparent 6deg 15deg);border-radius:50%;
+  -webkit-mask:radial-gradient(closest-side,#000 25%,transparent 100%);mask:radial-gradient(closest-side,#000 25%,transparent 100%);
+  animation:fade .9s .7s both,sunTurn 24s linear infinite}
+@keyframes goldRun{to{--spin:360deg}}
+@keyframes winPulse{50%{scale:1.045}}
+@keyframes sunTurn{to{rotate:360deg}}
+/* short bright rays bursting from all round the plaque's edge */
+#winner{width:max-content;margin-left:auto;margin-right:auto}
+#winner::before{content:"";position:absolute;z-index:-1;inset:-9vmin -11vmin;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(from var(--spin),#fff3b8 0 3deg,#ffc02e 4deg,transparent 6deg 12deg);
+  -webkit-mask:radial-gradient(closest-side,#000 62%,transparent 100%);mask:radial-gradient(closest-side,#000 62%,transparent 100%);
+  animation:fade .7s .9s both,goldRun 12s linear infinite,winPulse 1.4s ease-in-out 1.5s infinite}
+
+/* the title: an emerald emblem (the brand green) with "DWG" and five little bingo balls, always gently alive */
+#top h1{position:relative;justify-self:center;align-items:center;gap:.32em;overflow:hidden;margin:0;padding:.2em .28em .2em .55em;border-radius:2em;
+  background:linear-gradient(180deg,#1f9a5a,#0c5e37 55%,#063d24);box-shadow:inset 0 .06em 0 rgba(255,255,255,.35),inset 0 -.08em .14em rgba(0,0,0,.4),0 .14em .35em rgba(4,1,20,.55);animation:emblemGlow 3.4s ease-in-out infinite}
+#top h1::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);translate:-120% 0;animation:emblemShine 4.6s ease-in-out infinite}
+#top h1 .dwg{font-family:var(--display);letter-spacing:.04em;line-height:1;text-shadow:0 .06em 0 #032416,0 0 .4em rgba(190,255,215,.45)}
+#top h1 .dwg .lx{--face:linear-gradient(180deg,#fff,#fff7dc 55%,#f0dca4);--rim:#063d24;--side:#032416}
+#top h1 .rest{display:flex;gap:.06em;font-size:1em}
+#top h1 .tb{display:grid;place-items:center;width:.9em;height:.9em;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0,var(--c) 34%,var(--c) 62%,rgba(0,0,0,.45) 130%),var(--c);box-shadow:0 .06em .1em rgba(0,0,0,.45);animation:emblemBob 2.6s ease-in-out calc(var(--i) * .16s) infinite}
+#top h1 .tb i{display:grid;place-items:center;width:64%;height:64%;border-radius:50%;background:#fff;color:#1c0d45;font:normal 700 .46em/1 var(--ui)}
+#top h1 .tb i{font-size:.46em;width:1.4em;height:1.4em}
+@keyframes emblemBob{0%,55%,100%{translate:0 0;rotate:0deg}20%{translate:0 -.1em;rotate:-12deg}38%{translate:0 .02em;rotate:6deg}}
+@keyframes emblemShine{0%,40%{translate:-120% 0}75%,100%{translate:330% 0}}
+@keyframes emblemGlow{50%{box-shadow:inset 0 .06em 0 rgba(255,255,255,.35),inset 0 -.08em .14em rgba(0,0,0,.4),0 .14em .35em rgba(4,1,20,.55),0 0 .6em rgba(60,230,140,.6)}}
+@media (max-width:1250px){#top h1{font-size:4.2vmin}}

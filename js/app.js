@@ -60,15 +60,14 @@ function announce(n) {
   const rec = recordedFor(n);
   if (rec) {   // recorded caller: keep the text up until the recording finishes
     const a = SFX.playUrl(pick(rec), true);
-    a.onended = () => { renderBall.t3 = setTimeout(() => { $('#caption').hidden = true; }, CAP_LINGER); };
-    return false;
+        return false;
   }
   // Script, 3 parts:  "54"  ...  the line  ...  "five and four.  54"
   const call = callFor(n), pause = CFG.pauseAfterNumber ?? 1200;
   const parts = [{ text: String(n), pause }];
   if (call) parts.push({ text: call, pause: Math.round(pause * 0.8) });
   parts.push({ text: n > 9 ? `${digitWords(n)}. ${n}` : String(n), pause: 0 });
-  SFX.speakSeq(parts, +ST.voiceRate, () => { renderBall.t3 = setTimeout(() => { $('#caption').hidden = true; }, CAP_LINGER); });
+  SFX.speakSeq(parts, +ST.voiceRate);
   return true;
 }
 
@@ -95,7 +94,7 @@ const callFor = n => (window.BINGO_CALLS || [])[n - 1] || '';
 function renderBall(animate) {
   const wrap = $('#bigBall'); wrap.innerHTML = ballHTML(G.current);
   clearTimeout(renderBall.t); clearTimeout(renderBall.t2); clearTimeout(renderBall.t3); clearTimeout(renderBall.t4);
-  if (renderBall.dim) renderBall.dim.cancel(); $('#dim').hidden = true; $('#caption').hidden = true; $('#ballWrap').style.zIndex = '';
+  if (renderBall.dim) renderBall.dim.cancel(); if (renderBall.fade) renderBall.fade.cancel(); $('#dim').hidden = true; $('#caption').hidden = true; $('#ballWrap').style.zIndex = '';
   if (G.current && animate) flyIn($('.ball', wrap));
   if (!G.current) setNow(null); else $('#now').classList.add('wait');   // the old rhyme fades back until the new one is read out
 }
@@ -105,6 +104,20 @@ function setNow(n) {
   if (n) { el.dataset.l = letterOf(n); el.innerHTML = `<i class="bar"></i><div class="say">${escapeHTML((ST.caption && callFor(n)) || 'Number ' + n)}</div>`; }
   else { delete el.dataset.l; el.innerHTML = '<i class="bar"></i><div><div class="say">Eyes down!</div><div class="sub">Cards ready? Call the first ball to begin.</div></div>'; }
   el.className = 'in';
+  fitNow();
+}
+// long rhymes shrink until they sit inside their box; short ones keep the full size
+function fitNow() {
+  const box = $('#now'), say = box.querySelector('.say'); if (!say) return;
+  say.style.fontSize = ''; const sub = box.querySelector('.sub');
+  let size = parseFloat(getComputedStyle(say).fontSize);
+  while (size > 14 && box.clientHeight && (say.offsetHeight + (sub ? sub.offsetHeight * 1.5 : 0) > box.clientHeight || say.scrollWidth > say.clientWidth + 1)) say.style.fontSize = (size -= 2) + 'px';
+}
+addEventListener('resize', fitNow);
+// same for the caption under the huge ball: it must not grow up over the ball or off the screen
+function fitCaption(cap) {
+  cap.style.fontSize = ''; let size = parseFloat(getComputedStyle(cap).fontSize);
+  while (size > 18 && cap.offsetHeight > innerHeight * 0.155) cap.style.fontSize = (size -= 2) + 'px';
 }
 const escapeHTML = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // New ball appears huge in the middle of the screen, holds, then glides slowly back into its spot.
@@ -140,11 +153,16 @@ function flyIn(b) {
   confetti.burst(60);
   // the number + rhyme text and the voice come in later (see callBall / showCaption)
   renderBall.t = setTimeout(() => SFX.play('ballglide', FLY.glide / 1000), FLY.intro + FLY.hold);
-  renderBall.t2 = setTimeout(() => { $('#caption').hidden = true; }, total + 12000);
+  renderBall.t2 = setTimeout(fadeCaption, total + CAP_LINGER);
 }
 // ~2s after the ball has grown big: pop up the (large) number + rhyme text, and the voice says the same words
 const CAP_AT = FLY.intro + 900;
-const CAP_LINGER = 4500;   // ms the number + rhyme text stays up after the voice finishes
+const CAP_LINGER = 2000;   // ms the number + rhyme text stays up after the ball has landed back on the left
+function fadeCaption() {
+  const cap = $('#caption'); if (cap.hidden) return;
+  renderBall.fade = cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' });
+  renderBall.t3 = setTimeout(() => { cap.hidden = true; renderBall.fade.cancel(); }, 620);
+}
 function showCaption(n) {
   const cap = $('#caption'), call = callFor(n);
   clearTimeout(renderBall.t3); setNow(n);
@@ -152,6 +170,7 @@ function showCaption(n) {
   cap.dataset.l = letterOf(n); cap.innerHTML = `<b>${n}</b><span>${escapeHTML(call)}</span>`;
   cap.style.animation = 'none'; void cap.offsetWidth; cap.style.animation = '';   // replay the pop
   cap.hidden = false;
+  fitCaption(cap);
   // with no voice (or a recorded file) nothing reports when speech ends, so time it out
   if (!ST.voice) renderBall.t3 = setTimeout(() => { cap.hidden = true; }, 9000);
   else if (recordedFor(n)) renderBall.t3 = setTimeout(() => { cap.hidden = true; }, 14000);   // safety; normally hidden when the recording ends
@@ -692,7 +711,7 @@ let idleT; addEventListener('mousemove', () => { document.body.classList.remove(
 document.title = CFG.title || 'Bingo';
 { const [first, ...rest] = (CFG.title || 'Bingo').split(' ');
   $('#title').setAttribute('aria-label', CFG.title || 'Bingo');
-  $('#title').innerHTML = `<span class="dwg">${lxHTML(first)}</span>` + (rest.length ? `<span class="rest">${lxHTML(rest.join(' '))}</span>` : ''); }
+  $('#title').innerHTML = `<span class="dwg">${lxHTML(first)}</span>` + (rest.length ? `<span class="rest" aria-hidden="true">${[...rest.join('').toUpperCase()].map((ch, i) => `<b class="tb" style="--i:${i};--c:var(--${'BINGO'[i % 5]})"><i>${escapeHTML(ch)}</i></b>`).join('')}</span>` : ''); }
 // header height, so the big ball can rise into the empty top-left corner beside the title
 function setHH() {
   const hh = $('#top').offsetHeight, st = document.documentElement.style;

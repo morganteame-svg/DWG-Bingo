@@ -53,6 +53,11 @@ window.SFX = (function () {
     o.start(t0); o.stop(t0 + dur + 0.05);
   }
 
+  // every button in the game clicks: one listener, so new buttons get it automatically
+  const BUTTONS = 'button, [role=button], input[type=checkbox], input[type=radio]';
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest(BUTTONS)) window.SFX.play('click'); }, true);
+  document.addEventListener('change', e => { if (e.target.tagName === 'SELECT') window.SFX.play('click'); }, true);
+
   const synth = {
     // bright "ta-da" chime as the ball pops up
     ballcall() {
@@ -112,7 +117,8 @@ window.SFX = (function () {
       tone(180, 0, secs, 'sine', 0.12, 90);
     },
     daub() { tone(900, 0, 0.06, 'square', 0.12, 600); },
-    click() { tone(650, 0, 0.05, 'square', 0.1); }
+    // a soft, bright 'pop-tick' for button presses (files in Assets\Sound\click replace it)
+    click() { tone(520, 0, 0.09, 'sine', 0.34, 880); tone(1760, 0.012, 0.06, 'triangle', 0.1); }
   };
 
   function playFile(url, volume, onFail, maxSecs) {

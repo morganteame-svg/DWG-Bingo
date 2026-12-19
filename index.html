@@ -37,6 +37,7 @@
   <div class="layer" id="layerB"><img alt=""><video muted playsinline></video></div>
   <div id="floaters"></div>
   <div id="bgShade"></div>
+  <div id="bgFrame" aria-hidden="true"></div>
 </div>
 
 <div id="app">
@@ -77,6 +78,8 @@
       <button id="btnBingo" class="btn gold"><svg class="ic solid"><use href="#i-star"/></svg>BINGO! <kbd>B</kbd></button>
       <button id="btnCat" class="btn pet" title="Bring in the cat" aria-label="Bring in the cat"></button>
       <button id="btnDog" class="btn pet" title="Bring in the dog" aria-label="Bring in the dog"></button>
+      <button id="btnGarry" class="btn pet" title="Bring in Garry" aria-label="Bring in Garry"></button>
+      <button id="btnEagle" class="btn pet" title="Gaz the eagle" aria-label="Gaz the eagle"></button>
     </div>
     <button id="btnHome" title="Back to the welcome screen"></button>
   </footer>
@@ -137,9 +140,10 @@
 <div id="overlay" hidden>
   <div class="rays"></div><div id="floorGlow"></div>
   <div id="ovMedia"></div>
+  <canvas id="fireworks" aria-hidden="true"></canvas>
   <canvas id="dancers"></canvas>
   <button id="ovNew" class="btn"><svg class="ic"><use href="#i-new"/></svg>New game</button>
-  <div id="ovText"><h2 id="ovTitle">BINGO!</h2><p id="ovSub"></p>
+  <div id="ovText"><h2 id="ovTitle">BINGO!</h2><div id="winner"><i class="sun" aria-hidden="true"></i><p id="ovSub"></p></div>
     <div class="row"><button id="ovContinue" class="btn primary">Keep playing</button></div>
   </div>
 </div>
@@ -156,7 +160,9 @@
 <script src="js/calls.js"></script><script src="js/patterns.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/app.js"></script>
+<script src="js/bouquet.js"></script>
 <script src="js/welcome.js"></script>
 <script src="js/critters.js"></script>
+<script src="js/fireworks.js"></script>
 </body>
 </html>
