@@ -80,7 +80,23 @@ window.SFX = (function () {
         s.connect(f).connect(g).connect(c.destination); s.start(t0 + t);
       }
     },
-    miss() { tone(220, 0, 0.35, 'sawtooth', 0.3, 80); tone(165, 0.25, 0.4, 'sawtooth', 0.3, 60); },
+    // Start button: a slow, warm chord that swells and fades, with soft wind-chime notes over it (about 7s).
+    // Add a sound file to Assets\Sound\start to use that instead.
+    start() {
+      const c = ac(); if (!c || vol <= 0) return;
+      const t0 = c.currentTime;
+      const soft = (freq, at, attack, dur, gain) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t0 + at);
+        g.gain.linearRampToValueAtTime(gain * vol, t0 + at + attack);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+        o.connect(g).connect(c.destination); o.start(t0 + at); o.stop(t0 + at + dur + 0.05);
+      };
+      [261.6, 329.6, 392, 493.9].forEach(f => { soft(f, 0, 1.8, 7, 0.09); soft(f * 1.003, 0, 2.2, 7, 0.05); });   // the two close pitches give a gentle shimmer
+      [784, 987.8, 1174.7, 1318.5, 1568].forEach((f, i) => soft(f, 0.3 + i * 0.45, 0.04, 3.5, 0.1));
+    },
+    miss() { tone(220,0, 0.35, 'sawtooth', 0.3, 80); tone(165, 0.25, 0.4, 'sawtooth', 0.3, 60); },
     // soft "whoosh" as the ball glides back: band-passed noise sweeping up then down
     ballglide(secs = 3.5) {
       const c = ac(); if (!c || vol <= 0) return;

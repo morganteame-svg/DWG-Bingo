@@ -208,7 +208,9 @@ function openWelcome() {
 const ARRIVE = { gone: 3900, dress: 6800, numbers: 10800, done: 15100, music: 10500, musicFade: 5 };
 let steps = [], arriveT0 = 0;
 function enterGame() {
-  if (!open) return; open = false; started = true; arriveT0 = performance.now();
+  if (!open) return;
+  if (!started && window.SFX) { SFX.play('start'); if (M.a && !M.a.paused) fadeTo(0.4, 1.2); }   // soothing chime, music dips so it can be heard
+  open = false; started = true; arriveT0 = performance.now();
   const app = $('#app'), b = document.body, at = (ms, fn) => steps.push(setTimeout(fn, ms));
   clearTimeout(walkT); W.classList.add('leaving'); app.classList.add('enter'); b.classList.add('arriving', 'bare'); b.classList.remove('welcoming');
   document.querySelectorAll('.num').forEach((e, i) => { e.style.animation = `numIn .7s cubic-bezier(.2,1.25,.4,1) ${ARRIVE.numbers + (i % 15) * 55 + Math.floor(i / 15) * 190}ms both`; });
